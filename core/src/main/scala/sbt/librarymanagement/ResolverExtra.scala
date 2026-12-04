@@ -120,11 +120,27 @@ private[librarymanagement] abstract class ResolverFunctions {
     MavenRepository("public", centralRepositoryRoot(useSecureResolvers))
   val JavaNet2Repository = MavenRepository(JavaNet2RepositoryName, JavaNet2RepositoryRoot)
   val JCenterRepository = MavenRepository(JCenterRepositoryName, JCenterRepositoryRoot)
+  val GoogleMavenCentralRoot = "https://maven-central.storage-download.googleapis.com/maven2/"
+  val GoogleMavenCentralEuRoot = "https://maven-central-eu.storage-download.googleapis.com/maven2/"
+  val GoogleMavenCentralAsiaRoot =
+    "https://maven-central-asia.storage-download.googleapis.com/maven2/"
 
   def mavenCentral: Resolver = DefaultMavenRepository
   def defaults: Vector[Resolver] = Vector(mavenCentral)
   def scalaNightlyRepository: Resolver =
     MavenRepository("The Scala Nightly Repository", ScalaNightlyRepository)
+
+  /** Google's mirror of Maven Central, known to Coursier as `gcs`. */
+  def googleMavenCentral: MavenRepository =
+    MavenRepository("google-maven-central", GoogleMavenCentralRoot)
+
+  /** Google's mirror of Maven Central in the EU, known to Coursier as `gcs-eu`. */
+  def googleMavenCentralEu: MavenRepository =
+    MavenRepository("google-maven-central-eu", GoogleMavenCentralEuRoot)
+
+  /** Google's mirror of Maven Central in Asia, known to Coursier as `gcs-asia`. */
+  def googleMavenCentralAsia: MavenRepository =
+    MavenRepository("google-maven-central-asia", GoogleMavenCentralAsiaRoot)
 
   // TODO: This switch is only kept for backward compatibility. Hardcode to HTTPS in the future.
   private[sbt] def centralRepositoryRoot(secure: Boolean) =
