@@ -50,6 +50,24 @@ object ResolverExtraTest extends BasicTestSuite {
     assert(r.root == "https://central.sonatype.com/repository/maven-snapshots")
   }
 
+  test("Resolver.googleMavenCentral") {
+    val r = Resolver.googleMavenCentral
+    assert(r.name == "google-maven-central")
+    assert(r.root == "https://maven-central.storage-download.googleapis.com/maven2/")
+  }
+
+  test("Resolver.googleMavenCentralEu") {
+    val r = Resolver.googleMavenCentralEu
+    assert(r.name == "google-maven-central-eu")
+    assert(r.root == "https://maven-central-eu.storage-download.googleapis.com/maven2/")
+  }
+
+  test("Resolver.googleMavenCentralAsia") {
+    val r = Resolver.googleMavenCentralAsia
+    assert(r.name == "google-maven-central-asia")
+    assert(r.root == "https://maven-central-asia.storage-download.googleapis.com/maven2/")
+  }
+
   // - Helper functions ----------------------------------------------------------------------------
   // -----------------------------------------------------------------------------------------------
   def assertExpansion(input: String, expected: String) =
