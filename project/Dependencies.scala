@@ -43,7 +43,7 @@ object Dependencies {
   def addSbtUtilCache(p: Project): Project = addSbtModule(p, sbtUtilPath, "utilCache", utilCache)
 
   val launcherInterface = "org.scala-sbt" % "launcher-interface" % "1.7.1"
-  val ivy = "org.scala-sbt.ivy" % "ivy" % "2.3.0-sbt-f686954b0021a5c3245766ced0cdaeca8ba2fd7a"
+  val ivy = "org.scala-sbt.ivy" % "ivy" % "2.3.0-sbt-74f6041db9fcf9dcc159ab6e75e34b83483f24d8"
 
   val sbtV = "1.0"
   val scalaV = "2.12"
