@@ -21,8 +21,9 @@ implicit lazy val InlineIvyConfigurationFormat: JsonFormat[sbt.librarymanagement
       val checksums = unbuilder.readField[Vector[String]]("checksums")
       val managedChecksums = unbuilder.readField[Boolean]("managedChecksums")
       val resolutionCacheDir = unbuilder.readField[Option[java.io.File]]("resolutionCacheDir")
+      val userAgent = unbuilder.readField[Option[String]]("userAgent")
       unbuilder.endObject()
-      sbt.librarymanagement.ivy.InlineIvyConfiguration(lock, log, updateOptions, paths, resolvers, otherResolvers, moduleConfigurations, checksums, managedChecksums, resolutionCacheDir)
+      sbt.librarymanagement.ivy.InlineIvyConfiguration(lock, log, updateOptions, paths, resolvers, otherResolvers, moduleConfigurations, checksums, managedChecksums, resolutionCacheDir, userAgent)
       case None =>
       deserializationError("Expected JsObject but found None")
     }
@@ -39,6 +40,7 @@ implicit lazy val InlineIvyConfigurationFormat: JsonFormat[sbt.librarymanagement
     builder.addField("checksums", obj.checksums)
     builder.addField("managedChecksums", obj.managedChecksums)
     builder.addField("resolutionCacheDir", obj.resolutionCacheDir)
+    builder.addField("userAgent", obj.userAgent)
     builder.endObject()
   }
 }

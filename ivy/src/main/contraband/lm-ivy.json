@@ -74,6 +74,17 @@
               "type": "java.io.File?",
               "default": "None",
               "since": "0.0.1"
+            },
+            {
+              "name": "userAgent",
+              "type": "String?",
+              "default": "None",
+              "doc": [
+                "Product token(s) of the tool embedding librarymanagement, e.g. `sbt/1.13 (+https://www.scala-sbt.org/)`.",
+                "When set, it's sent after Ivy's own token in the User-Agent of Ivy's HTTP requests.",
+                "The `sbt.http.agent` Java system property, when set, overrides the whole User-Agent."
+              ],
+              "since": "1.13.1"
             }
           ],
           "extraCompanion": [
@@ -126,6 +137,17 @@
               "type": "sbt.librarymanagement.Resolver*",
               "default": "Vector()",
               "since": "0.0.1"
+            },
+            {
+              "name": "userAgent",
+              "type": "String?",
+              "default": "None",
+              "doc": [
+                "Product token(s) of the tool embedding librarymanagement, e.g. `sbt/1.13 (+https://www.scala-sbt.org/)`.",
+                "When set, it's sent after Ivy's own token in the User-Agent of Ivy's HTTP requests.",
+                "The `sbt.http.agent` Java system property, when set, overrides the whole User-Agent."
+              ],
+              "since": "1.13.1"
             }
           ]
         }

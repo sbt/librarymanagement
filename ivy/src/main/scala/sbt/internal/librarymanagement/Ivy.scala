@@ -66,6 +66,8 @@ final class IvySbt(
   private def withDefaultLogger[T](logger: MessageLogger)(f: => T): T = {
     def action() =
       IvySbt.synchronized {
+        // Ivy's User-Agent is JVM-wide, so reinstall ours in case another IvySbt changed it.
+        IvySbt.installUserAgent(configuration)
         val originalLogger = Message.getDefaultLogger
         Message.setDefaultLogger(logger)
         try {
@@ -87,6 +89,8 @@ final class IvySbt(
   private lazy val basicUrlHandler: URLHandler = new BasicURLHandler
 
   private lazy val settings: IvySettings = {
+    // Before loading any remote Ivy settings below.
+    IvySbt.installUserAgent(configuration)
     val dispatcher: URLHandlerDispatcher = URLHandlerRegistry.getDefault match {
       // If the default is already a URLHandlerDispatcher then just use that
       case disp: URLHandlerDispatcher => disp
@@ -478,6 +482,28 @@ private[sbt] object IvySbt {
   def defaultIvyFile(project: File) = new File(project, DefaultIvyFilename)
   def defaultIvyConfiguration(project: File) = new File(project, DefaultIvyConfigFilename)
   def defaultPOM(project: File) = new File(project, DefaultMavenFilename)
+
+  /**
+   * The User-Agent Ivy sends on behalf of a tool embedding librarymanagement: Ivy's own product
+   * token, followed by the tool's, e.g.
+   * `sbt-ivy/2.3 (+https://github.com/sbt/ivy) sbt/1.13 (+https://www.scala-sbt.org/)`.
+   */
+  private[sbt] def userAgent(toolToken: String): String =
+    s"${IvyUserAgent.getDefault} ${toolToken.trim}"
+
+  private[sbt] def userAgentToken(configuration: IvyConfiguration): Option[String] =
+    (configuration match {
+      case i: InlineIvyConfiguration   => i.userAgent
+      case e: ExternalIvyConfiguration => e.userAgent
+      case _                           => None
+    }).map(_.trim).filter(_.nonEmpty)
+
+  /**
+   * Makes Ivy's HTTP requests identify the tool given in `configuration.userAgent`, if any.
+   * The `sbt.http.agent` system property still overrides the whole header (see `IvyUserAgent`).
+   */
+  private[sbt] def installUserAgent(configuration: IvyConfiguration): Unit =
+    userAgentToken(configuration).foreach(token => IvyUserAgent.set(userAgent(token)))
 
   def loadURI(is: IvySettings, uri: URI): Unit = {
     if (uri.getScheme == "file")
