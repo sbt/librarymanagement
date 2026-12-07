@@ -135,6 +135,9 @@ lazy val lmCore = (project in file("core"))
         )
       )
       .taskValue,
+    Compile / sourceGenerators += Def
+      .task(Util.generateVersionSource(version.value, (Compile / sourceManaged).value))
+      .taskValue,
     Compile / scalacOptions ++= (scalaVersion.value match {
       case v if v.startsWith("2.12.") => List("-Ywarn-unused:-locals,-explicits,-privates")
       case _                          => List()
