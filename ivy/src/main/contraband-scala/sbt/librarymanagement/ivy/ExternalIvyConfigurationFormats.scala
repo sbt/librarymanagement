@@ -17,8 +17,9 @@ implicit lazy val ExternalIvyConfigurationFormat: JsonFormat[sbt.librarymanageme
       val baseDirectory = unbuilder.readField[Option[java.io.File]]("baseDirectory")
       val uri = unbuilder.readField[Option[java.net.URI]]("uri")
       val extraResolvers = unbuilder.readField[Vector[sbt.librarymanagement.Resolver]]("extraResolvers")
+      val userAgent = unbuilder.readField[Option[String]]("userAgent")
       unbuilder.endObject()
-      sbt.librarymanagement.ivy.ExternalIvyConfiguration(lock, log, updateOptions, baseDirectory, uri, extraResolvers)
+      sbt.librarymanagement.ivy.ExternalIvyConfiguration(lock, log, updateOptions, baseDirectory, uri, extraResolvers, userAgent)
       case None =>
       deserializationError("Expected JsObject but found None")
     }
@@ -31,6 +32,7 @@ implicit lazy val ExternalIvyConfigurationFormat: JsonFormat[sbt.librarymanageme
     builder.addField("baseDirectory", obj.baseDirectory)
     builder.addField("uri", obj.uri)
     builder.addField("extraResolvers", obj.extraResolvers)
+    builder.addField("userAgent", obj.userAgent)
     builder.endObject()
   }
 }

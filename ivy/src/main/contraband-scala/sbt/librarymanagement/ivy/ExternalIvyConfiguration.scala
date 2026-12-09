@@ -4,28 +4,33 @@
 
 // DO NOT EDIT MANUALLY
 package sbt.librarymanagement.ivy
+/** @param userAgent Product token(s) of the tool embedding librarymanagement, e.g. `sbt/1.13 (+https://www.scala-sbt.org/)`.
+When set, it's sent after Ivy's own token in the User-Agent of Ivy's HTTP requests.
+The `sbt.http.agent` Java system property, when set, overrides the whole User-Agent. */
 final class ExternalIvyConfiguration private (
   lock: Option[xsbti.GlobalLock],
   log: Option[xsbti.Logger],
   updateOptions: sbt.librarymanagement.ivy.UpdateOptions,
   val baseDirectory: Option[java.io.File],
   val uri: Option[java.net.URI],
-  val extraResolvers: Vector[sbt.librarymanagement.Resolver]) extends sbt.librarymanagement.ivy.IvyConfiguration(lock, log, updateOptions) with Serializable {
+  val extraResolvers: Vector[sbt.librarymanagement.Resolver],
+  val userAgent: Option[String]) extends sbt.librarymanagement.ivy.IvyConfiguration(lock, log, updateOptions) with Serializable {
   
-  private def this() = this(None, None, sbt.librarymanagement.ivy.UpdateOptions(), None, None, Vector())
+  private def this() = this(None, None, sbt.librarymanagement.ivy.UpdateOptions(), None, None, Vector(), None)
+  private def this(lock: Option[xsbti.GlobalLock], log: Option[xsbti.Logger], updateOptions: sbt.librarymanagement.ivy.UpdateOptions, baseDirectory: Option[java.io.File], uri: Option[java.net.URI], extraResolvers: Vector[sbt.librarymanagement.Resolver]) = this(lock, log, updateOptions, baseDirectory, uri, extraResolvers, None)
   
   override def equals(o: Any): Boolean = this.eq(o.asInstanceOf[AnyRef]) || (o match {
-    case x: ExternalIvyConfiguration => (this.lock == x.lock) && (this.log == x.log) && (this.updateOptions == x.updateOptions) && (this.baseDirectory == x.baseDirectory) && (this.uri == x.uri) && (this.extraResolvers == x.extraResolvers)
+    case x: ExternalIvyConfiguration => (this.lock == x.lock) && (this.log == x.log) && (this.updateOptions == x.updateOptions) && (this.baseDirectory == x.baseDirectory) && (this.uri == x.uri) && (this.extraResolvers == x.extraResolvers) && (this.userAgent == x.userAgent)
     case _ => false
   })
   override def hashCode: Int = {
-    37 * (37 * (37 * (37 * (37 * (37 * (37 * (17 + "sbt.librarymanagement.ivy.ExternalIvyConfiguration".##) + lock.##) + log.##) + updateOptions.##) + baseDirectory.##) + uri.##) + extraResolvers.##)
+    37 * (37 * (37 * (37 * (37 * (37 * (37 * (37 * (17 + "sbt.librarymanagement.ivy.ExternalIvyConfiguration".##) + lock.##) + log.##) + updateOptions.##) + baseDirectory.##) + uri.##) + extraResolvers.##) + userAgent.##)
   }
   override def toString: String = {
-    "ExternalIvyConfiguration(" + lock + ", " + log + ", " + updateOptions + ", " + baseDirectory + ", " + uri + ", " + extraResolvers + ")"
+    "ExternalIvyConfiguration(" + lock + ", " + log + ", " + updateOptions + ", " + baseDirectory + ", " + uri + ", " + extraResolvers + ", " + userAgent + ")"
   }
-  private def copy(lock: Option[xsbti.GlobalLock] = lock, log: Option[xsbti.Logger] = log, updateOptions: sbt.librarymanagement.ivy.UpdateOptions = updateOptions, baseDirectory: Option[java.io.File] = baseDirectory, uri: Option[java.net.URI] = uri, extraResolvers: Vector[sbt.librarymanagement.Resolver] = extraResolvers): ExternalIvyConfiguration = {
-    new ExternalIvyConfiguration(lock, log, updateOptions, baseDirectory, uri, extraResolvers)
+  private def copy(lock: Option[xsbti.GlobalLock] = lock, log: Option[xsbti.Logger] = log, updateOptions: sbt.librarymanagement.ivy.UpdateOptions = updateOptions, baseDirectory: Option[java.io.File] = baseDirectory, uri: Option[java.net.URI] = uri, extraResolvers: Vector[sbt.librarymanagement.Resolver] = extraResolvers, userAgent: Option[String] = userAgent): ExternalIvyConfiguration = {
+    new ExternalIvyConfiguration(lock, log, updateOptions, baseDirectory, uri, extraResolvers, userAgent)
   }
   def withLock(lock: Option[xsbti.GlobalLock]): ExternalIvyConfiguration = {
     copy(lock = lock)
@@ -57,10 +62,18 @@ final class ExternalIvyConfiguration private (
   def withExtraResolvers(extraResolvers: Vector[sbt.librarymanagement.Resolver]): ExternalIvyConfiguration = {
     copy(extraResolvers = extraResolvers)
   }
+  def withUserAgent(userAgent: Option[String]): ExternalIvyConfiguration = {
+    copy(userAgent = userAgent)
+  }
+  def withUserAgent(userAgent: String): ExternalIvyConfiguration = {
+    copy(userAgent = Option(userAgent))
+  }
 }
 object ExternalIvyConfiguration {
   
   def apply(): ExternalIvyConfiguration = new ExternalIvyConfiguration()
   def apply(lock: Option[xsbti.GlobalLock], log: Option[xsbti.Logger], updateOptions: sbt.librarymanagement.ivy.UpdateOptions, baseDirectory: Option[java.io.File], uri: Option[java.net.URI], extraResolvers: Vector[sbt.librarymanagement.Resolver]): ExternalIvyConfiguration = new ExternalIvyConfiguration(lock, log, updateOptions, baseDirectory, uri, extraResolvers)
   def apply(lock: xsbti.GlobalLock, log: xsbti.Logger, updateOptions: sbt.librarymanagement.ivy.UpdateOptions, baseDirectory: java.io.File, uri: java.net.URI, extraResolvers: Vector[sbt.librarymanagement.Resolver]): ExternalIvyConfiguration = new ExternalIvyConfiguration(Option(lock), Option(log), updateOptions, Option(baseDirectory), Option(uri), extraResolvers)
+  def apply(lock: Option[xsbti.GlobalLock], log: Option[xsbti.Logger], updateOptions: sbt.librarymanagement.ivy.UpdateOptions, baseDirectory: Option[java.io.File], uri: Option[java.net.URI], extraResolvers: Vector[sbt.librarymanagement.Resolver], userAgent: Option[String]): ExternalIvyConfiguration = new ExternalIvyConfiguration(lock, log, updateOptions, baseDirectory, uri, extraResolvers, userAgent)
+  def apply(lock: xsbti.GlobalLock, log: xsbti.Logger, updateOptions: sbt.librarymanagement.ivy.UpdateOptions, baseDirectory: java.io.File, uri: java.net.URI, extraResolvers: Vector[sbt.librarymanagement.Resolver], userAgent: String): ExternalIvyConfiguration = new ExternalIvyConfiguration(Option(lock), Option(log), updateOptions, Option(baseDirectory), Option(uri), extraResolvers, Option(userAgent))
 }
